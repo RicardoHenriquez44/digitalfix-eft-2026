@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: ms-digitalfix-bank-pipeline
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      batch-size: 32768
+      linger-ms: 20
+      compression-type: snappy
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: analytics-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    streams:
+      application-id: digitalfix-bank-pipeline
+      properties:
+        commit.interval.ms: 1000
+        processing.guarantee: exactly_once_v2
+        spring.json.trusted.packages: com.digitalfix.bankpipeline
+        default.deserialization.exception.handler: org.apache.kafka.streams.errors.LogAndContinueExceptionHandler
+
+server:
+  port: ${SERVER_PORT:8083}
+
+digitalfix:
+  load-test:
+    max-count: ${LOAD_TEST_MAX_COUNT:500000}

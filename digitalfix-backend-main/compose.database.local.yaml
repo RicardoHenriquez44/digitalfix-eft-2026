@@ -1,0 +1,37 @@
+services:
+  app-database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: digitalfix
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - digitalfix_app_database:/var/lib/postgresql/data
+      - ./scripts/10-work-orders.sql:/docker-entrypoint-initdb.d/10-work-orders.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  audit-database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: digitalfix_audit
+      POSTGRES_USER: ${AUDIT_DB_USER:-digitalfix}
+      POSTGRES_PASSWORD: ${AUDIT_DB_PASSWORD:?Falta AUDIT_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - digitalfix_audit_database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  digitalfix_app_database:
+  digitalfix_audit_database:
